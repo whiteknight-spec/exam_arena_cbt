@@ -28,14 +28,14 @@ class GeminiAiService {
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     final sanitizedSubject =
-        cleanSubject.length > 100 ? cleanSubject.substring(0, 100) : cleanSubject;
+        cleanSubject.length > 150 ? cleanSubject.substring(0, 150) : cleanSubject;
 
     final cleanExamType = examType
         .replaceAll(RegExp(r'[\r\n\t]'), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     final sanitizedExamType =
-        cleanExamType.length > 50 ? cleanExamType.substring(0, 50) : cleanExamType;
+        cleanExamType.length > 80 ? cleanExamType.substring(0, 80) : cleanExamType;
 
     final cleanDifficulty = difficulty.trim().toLowerCase();
     final sanitizedDifficulty = ['easy', 'medium', 'hard'].contains(cleanDifficulty)

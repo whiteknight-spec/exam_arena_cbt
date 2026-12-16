@@ -15,6 +15,7 @@ import '../widgets/level_map_node.dart';
 import '../../../exam_engine/presentation/screens/cbt_exam_screen.dart';
 import '../../../exam_engine/presentation/widgets/virtual_hall_ticket_sheet.dart';
 import '../../../ai_generator/presentation/screens/ai_gauntlet_screen.dart';
+import '../../../learning/presentation/screens/learn_hub_screen.dart';
 import 'test_history_screen.dart';
 import 'mistake_vault_screen.dart';
 import '../widgets/pubg_tier_badge.dart';
@@ -453,6 +454,68 @@ class ProgressionHubScreen extends ConsumerWidget {
                       ),
                     ),
                     const Icon(Icons.chevron_right, size: 20, color: Color(0xFFE11D48)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Learn & Study Hub (Concept Notes, Flashcards & Untimed Practice for All Exams)
+            InkWell(
+              onTap: () {
+                HapticFeedbackHelper.lightImpact();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LearnHubScreen()),
+                );
+              },
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF131B2E) : Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFF059669).withValues(alpha: 0.45)
+                        : const Color(0xFFA7F3D0),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF059669).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.menu_book_rounded, color: Color(0xFF059669), size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Learn & Study Hub 📚',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? Colors.white : AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Concept Guides • Bilingual Flashcards • Untimed Practice (All Exams)',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, size: 20, color: Color(0xFF059669)),
                   ],
                 ),
               ),

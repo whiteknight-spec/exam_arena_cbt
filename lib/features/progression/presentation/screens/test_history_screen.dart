@@ -55,10 +55,23 @@ class _TestHistoryScreenState extends State<TestHistoryScreen> {
     switch (filterKey) {
       case 'All':
         return true;
+      case 'engineering':
+        return id.contains('tneb') ||
+            id.contains('gate') ||
+            id.contains('ssc_je') ||
+            id.contains('rrb_je') ||
+            id.contains('cese');
       case 'banking':
         return id.contains('ibps') || id.contains('rbi');
       case 'tnpsc':
         return id.contains('tnpsc') || id.contains('tnusrb');
+      case 'teaching':
+        return id.contains('tntet') || id.contains('trb') || id.contains('ugc_net');
+      case 'entrance':
+        return id.contains('neet') ||
+            id.contains('jee') ||
+            id.contains('cat') ||
+            id.contains('clat');
       default:
         return id.contains(filterKey.toLowerCase());
     }
@@ -230,12 +243,14 @@ class _TestHistoryScreenState extends State<TestHistoryScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Filter Chips (Covers All 5 Exam Categories)
+                // Filter Chips (Covers All Competitive Exam Categories)
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
                       _buildFilterChip('All', 'All Exams ($totalAttempts)', isDark: isDark),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('engineering', 'TNEB / Engg', isDark: isDark),
                       const SizedBox(width: 8),
                       _buildFilterChip('upsc', 'UPSC', isDark: isDark),
                       const SizedBox(width: 8),
@@ -246,6 +261,10 @@ class _TestHistoryScreenState extends State<TestHistoryScreen> {
                       _buildFilterChip('ssc', 'SSC', isDark: isDark),
                       const SizedBox(width: 8),
                       _buildFilterChip('banking', 'Banking', isDark: isDark),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('teaching', 'TET / TRB / NET', isDark: isDark),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('entrance', 'NEET / JEE / CAT / Law', isDark: isDark),
                     ],
                   ),
                 ),

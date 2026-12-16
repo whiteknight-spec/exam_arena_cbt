@@ -5,6 +5,7 @@ import '../providers/ai_generator_provider.dart';
 import '../../../progression/domain/models/arena_level.dart';
 import '../../../progression/domain/models/exam_type.dart';
 import '../../../exam_engine/presentation/screens/cbt_exam_screen.dart';
+import '../../../learning/presentation/screens/untimed_learn_practice_screen.dart';
 
 class AiGauntletScreen extends ConsumerStatefulWidget {
   const AiGauntletScreen({super.key});
@@ -15,6 +16,7 @@ class AiGauntletScreen extends ConsumerStatefulWidget {
 
 class _AiGauntletScreenState extends ConsumerState<AiGauntletScreen> {
   final _apiKeyController = TextEditingController();
+  final _customTopicController = TextEditingController();
   bool _obscureApiKey = true;
 
   final List<String> subjects = [
@@ -24,6 +26,15 @@ class _AiGauntletScreenState extends ConsumerState<AiGauntletScreen> {
     'General Tamil & English (Ilakkanam + Grammar)',
     'General Science (Physics, Chemistry, Biology)',
     'Tamil Society & Thirukkural (TNPSC)',
+    'TNEB AE Electrical (Machines, Power Systems, Circuits)',
+    'TNEB AE Electronics & Comm (Digital, Signals, Op-Amp)',
+    'TNEB AE Civil (Structures, Soil, Concrete, Surveying)',
+    'TNEB AE Mechanical (Thermo, Fluids, Heat Transfer)',
+    'TNEB AE CSE / IT (DSA, OS, DBMS, Networks)',
+    'Engineering Mathematics (Matrices, Calculus, Laplace)',
+    'Teaching & Child Pedagogy (TNTET / TRB / UGC NET)',
+    'NEET & JEE Science (Biology, Physics, Chemistry, Maths)',
+    'Legal Reasoning, Writs & MBA Aptitude (CLAT / CAT)',
   ];
 
   final List<String> difficulties = ['Easy', 'Medium', 'Hard'];
@@ -39,7 +50,13 @@ class _AiGauntletScreenState extends ConsumerState<AiGauntletScreen> {
   @override
   void dispose() {
     _apiKeyController.dispose();
+    _customTopicController.dispose();
     super.dispose();
+  }
+
+  String _effectiveSubject(String selectedSubject) {
+    final custom = _customTopicController.text.trim();
+    return custom.isNotEmpty ? custom : selectedSubject;
   }
 
   @override
@@ -211,6 +228,28 @@ class _AiGauntletScreenState extends ConsumerState<AiGauntletScreen> {
                     if (val != null) notifier.setSubject(val);
                   },
                 ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Optional Custom Topic / Syllabus Keyword Input for Any Exam
+            TextField(
+              controller: _customTopicController,
+              style: TextStyle(fontSize: 13, color: primaryText),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: cardBg,
+                labelText: 'Custom Topic / Exam Focus (Optional)',
+                labelStyle: TextStyle(fontSize: 12, color: secondaryText),
+                hintText: 'e.g. TNEB AE Power System Protection, ISRO, TNPSC Unit 9...',
+                hintStyle: TextStyle(fontSize: 11.5, color: secondaryText),
+                prefixIcon: Icon(Icons.tune_rounded, size: 18, color: secondaryText),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: borderClr),
+                ),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
             ),
             const SizedBox(height: 16),
@@ -436,104 +475,132 @@ class _AiGauntletScreenState extends ConsumerState<AiGauntletScreen> {
                       : 'Generate ${aiState.selectedCount} AI MCQs (gemini-2.5-flash)',
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                 ),
-                onPressed: aiState.isLoading
-                    ? null
-                    : () {
-                        notifier.generateQuestions(
-                          examType: aiState.selectedExamType,
-                          subject: aiState.selectedSubject,
-                          difficulty: aiState.selectedDifficulty,
-                          count: aiState.selectedCount,
-                        );
-                      },
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            // 100% Offline Practice Button (Loads from SQLite Bank without API Key)
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: isDark ? const Color(0xFF475569) : const Color(0xFF94A3B8)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                icon: Icon(
-                  Icons.offline_bolt_rounded,
-                  size: 18,
-                  color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
-                ),
-                label: Text(
-                  'Load ${aiState.selectedCount} Questions from SQLite Bank (100% Offline)',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155),
+                    onPressed: aiState.isLoading
+                        ? null
+                        : () {
+                            notifier.generateQuestions(
+                              examType: aiState.selectedExamType,
+                              subject: _effectiveSubject(aiState.selectedSubject),
+                              difficulty: aiState.selectedDifficulty,
+                              count: aiState.selectedCount,
+                            );
+                          },
                   ),
                 ),
-                onPressed: aiState.isLoading
-                    ? null
-                    : () {
-                        notifier.loadOfflineQuestions(
-                          examType: aiState.selectedExamType,
-                          subject: aiState.selectedSubject,
-                          difficulty: aiState.selectedDifficulty,
-                          count: aiState.selectedCount,
-                        );
-                      },
-              ),
-            ),
-            const SizedBox(height: 24),
+                const SizedBox(height: 10),
 
-            // Showcase of Generated Questions
-            if (aiState.generatedQuestions.isNotEmpty) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Available MCQs (${aiState.generatedQuestions.length} Questions)',
+                // 100% Offline Practice Button (Loads from SQLite Bank without API Key)
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: isDark ? const Color(0xFF475569) : const Color(0xFF94A3B8)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    icon: Icon(
+                      Icons.offline_bolt_rounded,
+                      size: 18,
+                      color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+                    ),
+                    label: Text(
+                      'Load ${aiState.selectedCount} Questions from SQLite Bank (100% Offline)',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: primaryText,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155),
                       ),
-                      overflow: TextOverflow.ellipsis,
                     ),
+                    onPressed: aiState.isLoading
+                        ? null
+                        : () {
+                            notifier.loadOfflineQuestions(
+                              examType: aiState.selectedExamType,
+                              subject: _effectiveSubject(aiState.selectedSubject),
+                              difficulty: aiState.selectedDifficulty,
+                              count: aiState.selectedCount,
+                            );
+                          },
                   ),
-                  const SizedBox(width: 8),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    icon: const Icon(Icons.play_arrow, size: 16),
-                    label: const Text(
-                      'Launch CBT',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-                    ),
-                    onPressed: () {
-                      final selectedExam = ExamType.values.firstWhere(
-                        (e) => e.id == aiState.selectedExamType,
-                        orElse: () => ExamType.rrbNtpc,
-                      );
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => CbtExamScreen(
-                            level: ArenaLevel.level4,
-                            examType: selectedExam,
-                            customQuestions: aiState.generatedQuestions,
+                ),
+                const SizedBox(height: 24),
+
+                // Showcase of Generated Questions
+                if (aiState.generatedQuestions.isNotEmpty) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Available MCQs (${aiState.generatedQuestions.length} Questions)',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: primaryText,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      );
-                    },
+                      ),
+                      const SizedBox(width: 6),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        icon: const Icon(Icons.menu_book_rounded, size: 15),
+                        label: const Text(
+                          'Learn Mode',
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                        ),
+                        onPressed: () {
+                          final selectedExam = ExamType.values.firstWhere(
+                            (e) => e.id == aiState.selectedExamType,
+                            orElse: () => ExamType.rrbNtpc,
+                          );
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => UntimedLearnPracticeScreen(
+                                title: '${selectedExam.title} • Learn',
+                                questions: aiState.generatedQuestions,
+                                examType: selectedExam,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(width: 6),
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF10B981),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        icon: const Icon(Icons.play_arrow, size: 16),
+                        label: const Text(
+                          'Launch CBT',
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                        ),
+                        onPressed: () {
+                          final selectedExam = ExamType.values.firstWhere(
+                            (e) => e.id == aiState.selectedExamType,
+                            orElse: () => ExamType.rrbNtpc,
+                          );
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => CbtExamScreen(
+                                level: ArenaLevel.level4,
+                                examType: selectedExam,
+                                customQuestions: aiState.generatedQuestions,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                ],
-              ),
               const SizedBox(height: 12),
 
               ...aiState.generatedQuestions.asMap().entries.map((entry) {

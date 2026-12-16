@@ -52,20 +52,20 @@ class LocalQuestionDatasource {
     }
   }
 
-  /// Seeds all authentic expanded questions for TNPSC, RRB, SSC, Banking and UPSC if needed.
+  /// Seeds all authentic expanded questions across every supported competitive exam if needed.
   Future<void> seedAllExpandedQuestionsIfNeeded() async {
     final db = await appDatabase.database;
+    final expanded = SeedQuestions.getAllComprehensiveQuestions();
     final totalCount = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM ${AppConstants.tableQuestions}'),
     );
-    if (totalCount == null || totalCount < 70) {
-      final expanded = SeedQuestions.getAllComprehensiveQuestions();
+    if (totalCount == null || totalCount < expanded.length) {
       final batch = db.batch();
       for (final q in expanded) {
         batch.insert(
           AppConstants.tableQuestions,
           q.toMap(),
-          conflictAlgorithm: ConflictAlgorithm.replace,
+          conflictAlgorithm: ConflictAlgorithm.ignore,
         );
       }
       await batch.commit(noResult: true);
@@ -93,7 +93,9 @@ class LocalQuestionDatasource {
 
     if (maps.isEmpty) {
       String? familyPrefix;
-      if (lower.contains('rrb')) {
+      if (lower.startsWith('tneb_ae') || lower.contains('gate') || lower.contains('je')) {
+        familyPrefix = 'tneb_ae%';
+      } else if (lower.contains('rrb')) {
         familyPrefix = 'rrb%';
       } else if (lower.contains('upsc')) {
         familyPrefix = 'upsc%';
@@ -103,6 +105,10 @@ class LocalQuestionDatasource {
         familyPrefix = 'tnpsc%';
       } else if (lower.contains('ibps') || lower.contains('rbi')) {
         familyPrefix = 'ibps%';
+      } else if (lower.contains('tntet') || lower.contains('trb') || lower.contains('ugc')) {
+        familyPrefix = 'tntet%';
+      } else if (lower.contains('neet') || lower.contains('jee')) {
+        familyPrefix = 'neet%';
       }
 
       if (familyPrefix != null) {
@@ -148,10 +154,84 @@ class LocalQuestionDatasource {
       int score = 0;
       if (subLower.isNotEmpty) {
         final qSub = '${q.subject} ${q.category}'.toLowerCase();
-        if (subLower.contains('quant') && qSub.contains('quant')) {
+        if ((subLower.contains('quant') || subLower.contains('math')) &&
+            (qSub.contains('quant') || qSub.contains('math') || qSub.contains('aptitude'))) {
           score += 2;
         } else if (subLower.contains('reason') && qSub.contains('reason')) {
           score += 2;
+        } else if ((subLower.contains('electrical') ||
+                subLower.contains('eee') ||
+                subLower.contains('power') ||
+                subLower.contains('circuit') ||
+                subLower.contains('tneb')) &&
+            (qSub.contains('electrical') ||
+                qSub.contains('power') ||
+                qSub.contains('circuit') ||
+                qSub.contains('eee') ||
+                qSub.contains('control') ||
+                qSub.contains('measurement'))) {
+          score += 3;
+        } else if ((subLower.contains('ece') ||
+                subLower.contains('electronic') ||
+                subLower.contains('signal') ||
+                subLower.contains('microprocessor')) &&
+            (qSub.contains('electronic') ||
+                qSub.contains('signal') ||
+                qSub.contains('ece') ||
+                qSub.contains('communication') ||
+                qSub.contains('semiconductor'))) {
+          score += 3;
+        } else if ((subLower.contains('civil') ||
+                subLower.contains('soil') ||
+                subLower.contains('concrete') ||
+                subLower.contains('survey')) &&
+            (qSub.contains('civil') ||
+                qSub.contains('concrete') ||
+                qSub.contains('soil') ||
+                qSub.contains('strength') ||
+                qSub.contains('survey'))) {
+          score += 3;
+        } else if ((subLower.contains('mech') ||
+                subLower.contains('thermo') ||
+                subLower.contains('fluid')) &&
+            (qSub.contains('mech') ||
+                qSub.contains('thermo') ||
+                qSub.contains('fluid') ||
+                qSub.contains('heat'))) {
+          score += 3;
+        } else if ((subLower.contains('cse') ||
+                subLower.contains('computer') ||
+                subLower.contains('algorithm') ||
+                subLower.contains('dbms')) &&
+            (qSub.contains('cse') ||
+                qSub.contains('data structure') ||
+                qSub.contains('operating') ||
+                qSub.contains('database') ||
+                qSub.contains('network'))) {
+          score += 3;
+        } else if ((subLower.contains('pedagogy') ||
+                subLower.contains('teaching') ||
+                subLower.contains('research')) &&
+            (qSub.contains('pedagogy') ||
+                qSub.contains('teaching') ||
+                qSub.contains('research') ||
+                qSub.contains('education'))) {
+          score += 3;
+        } else if ((subLower.contains('biology') ||
+                subLower.contains('physics') ||
+                subLower.contains('chemistry') ||
+                subLower.contains('neet') ||
+                subLower.contains('jee')) &&
+            (qSub.contains('biology') ||
+                qSub.contains('physics') ||
+                qSub.contains('chemistry') ||
+                qSub.contains('science') ||
+                qSub.contains('neet') ||
+                qSub.contains('jee'))) {
+          score += 3;
+        } else if ((subLower.contains('legal') || subLower.contains('law') || subLower.contains('clat')) &&
+            (qSub.contains('legal') || qSub.contains('law') || qSub.contains('tort') || qSub.contains('contract'))) {
+          score += 3;
         } else if ((subLower.contains('awareness') ||
                 subLower.contains('polity') ||
                 subLower.contains('science')) &&

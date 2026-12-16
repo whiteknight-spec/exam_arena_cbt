@@ -44,6 +44,7 @@ class ExamSelectorSheet extends StatefulWidget {
 class _ExamSelectorSheetState extends State<ExamSelectorSheet> {
   ExamCategory _selectedCategory = ExamCategory.all;
   bool _isPyqMode = false;
+  String _searchQuery = '';
 
   @override
   Widget build(BuildContext context) {
@@ -54,9 +55,25 @@ class _ExamSelectorSheetState extends State<ExamSelectorSheet> {
     final secondaryText = isDark ? const Color(0xFF94A3B8) : AppColors.textSecondary;
     final activeBlue = isDark ? const Color(0xFF38BDF8) : AppColors.primary;
 
-    final filteredExams = _selectedCategory == ExamCategory.all
-        ? ExamType.values
-        : ExamType.values.where((e) => e.category == _selectedCategory).toList();
+    final query = _searchQuery.trim().toLowerCase();
+    final filteredExams = ExamType.values.where((e) {
+      if (_selectedCategory != ExamCategory.all && e.category != _selectedCategory) {
+        return false;
+      }
+      if (query.isNotEmpty) {
+        return e.title.toLowerCase().contains(query) ||
+            e.subtitle.toLowerCase().contains(query) ||
+            e.category.title.toLowerCase().contains(query);
+      }
+      return true;
+    }).toList();
+
+    final filteredPapers = PyqPaper.standardPapers.where((p) {
+      if (query.isEmpty) return true;
+      return p.title.toLowerCase().contains(query) ||
+          p.subtitle.toLowerCase().contains(query) ||
+          p.shiftOrPaper.toLowerCase().contains(query);
+    }).toList();
 
     return Container(
       constraints: BoxConstraints(
@@ -181,13 +198,43 @@ class _ExamSelectorSheetState extends State<ExamSelectorSheet> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+
+          // Search Box across all 33 exams & PYQ papers
+          SizedBox(
+            height: 38,
+            child: TextField(
+              onChanged: (val) => setState(() => _searchQuery = val),
+              style: TextStyle(fontSize: 12.5, color: primaryText),
+              decoration: InputDecoration(
+                hintText: 'Search TNEB AE, TNPSC, UPSC, GATE, NEET, TET...',
+                hintStyle: TextStyle(fontSize: 11.5, color: secondaryText),
+                prefixIcon: Icon(Icons.search_rounded, size: 18, color: secondaryText),
+                filled: true,
+                fillColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(
+                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(
+                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
 
           // PYQ Mode List
           if (_isPyqMode) ...[
             Expanded(
               child: ListView(
-                children: PyqPaper.standardPapers.map((paper) {
+                children: filteredPapers.map((paper) {
                   final isSelected = widget.currentPyqId != null
                       ? widget.currentPyqId == paper.id
                       : paper.examType == widget.currentExam;
@@ -483,6 +530,8 @@ class _ExamSelectorSheetState extends State<ExamSelectorSheet> {
 
   IconData _getCategoryIcon(ExamCategory category) {
     switch (category) {
+      case ExamCategory.engineering:
+        return Icons.engineering_rounded;
       case ExamCategory.upsc:
         return Icons.policy_rounded;
       case ExamCategory.tnpsc:
@@ -493,6 +542,10 @@ class _ExamSelectorSheetState extends State<ExamSelectorSheet> {
         return Icons.badge_rounded;
       case ExamCategory.banking:
         return Icons.account_balance_wallet_rounded;
+      case ExamCategory.teaching:
+        return Icons.co_present_rounded;
+      case ExamCategory.entrance:
+        return Icons.biotech_rounded;
       case ExamCategory.all:
         return Icons.school_rounded;
     }

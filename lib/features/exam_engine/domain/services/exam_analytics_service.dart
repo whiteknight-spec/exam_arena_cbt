@@ -277,12 +277,20 @@ class ExamAnalyticsService {
       benchmarkCutoffPercent = 44.0;
     } else if (exam.id.contains('upsc_cse_csat')) {
       benchmarkCutoffPercent = 33.33;
+    } else if (exam.id.contains('tneb_ae') || exam.id.contains('gate')) {
+      benchmarkCutoffPercent = 52.0;
     } else if (exam.id.contains('rrb')) {
       benchmarkCutoffPercent = 70.0;
     } else if (exam.id.contains('ssc')) {
       benchmarkCutoffPercent = 67.5;
     } else if (exam.id.contains('tnpsc')) {
       benchmarkCutoffPercent = 55.0;
+    } else if (exam.id.contains('tntet') || exam.id.contains('trb') || exam.id.contains('ugc_net')) {
+      benchmarkCutoffPercent = 60.0;
+    } else if (exam.id.contains('neet') || exam.id.contains('jee')) {
+      benchmarkCutoffPercent = 65.0;
+    } else if (exam.id.contains('cat') || exam.id.contains('clat')) {
+      benchmarkCutoffPercent = 58.0;
     }
 
     final maxScore = result.maximumMarks > 0 ? result.maximumMarks : 1.0;
@@ -376,8 +384,53 @@ class ExamAnalyticsService {
         '💡 Quantitative Aptitude Hack: Base value is always CP (Cost Price) for Profit/Loss, and Original Price for Discounts.',
         '💡 கணித குறுக்குவழி: லாபம்/நஷ்ட கணக்குகளுக்கு அடிப்படையாக எப்போதுமே அடக்க விலையை (CP) கொள்ள வேண்டும்.'
       );
+    } else if (text.contains('transformer') ||
+        text.contains('motor') ||
+        text.contains('impedance') ||
+        text.contains('thevenin') ||
+        text.contains('kirchhoff') ||
+        text.contains('power') ||
+        text.contains('ohm') ||
+        text.contains('electrical')) {
+      return (
+        '⚡ Electrical Memory Hack: "CIVIL" for AC Circuits -> In Capacitor (C), I leads V; in Inductor (L), V leads I. Real Power P = VI cos(φ)!',
+        '⚡ மின்னியல் நினைவூட்டல்: மின்தேக்கியில் (C) மின்னோட்டம் (I) முந்தும்; மின்தூண்டியில் (L) மின்னழுத்தம் (V) முந்தும். உண்மைத் திறன் P = VI cos(φ)!'
+      );
+    } else if (text.contains('concrete') ||
+        text.contains('beam') ||
+        text.contains('soil') ||
+        text.contains('thermo') ||
+        text.contains('carnot') ||
+        text.contains('reynolds') ||
+        text.contains('bernoulli')) {
+      return (
+        '🏗️ Engineering Core Recall: Carnot efficiency depends ONLY on T_source & T_sink (η = 1 - T_L/T_H in Kelvin). Always convert °C to Kelvin first!',
+        '🏗️ பொறியியல் முக்கிய குறிப்பு: கார்னோ திறன் வெப்பநிலைகளில் மட்டுமே அமையும் (η = 1 - T_L/T_H, கெல்வினில்). முதலில் °C-ஐ கெல்வினாக மாற்றவும்!'
+      );
+    } else if (text.contains('pedagogy') ||
+        text.contains('piaget') ||
+        text.contains('vygotsky') ||
+        text.contains('bloom') ||
+        text.contains('teaching') ||
+        text.contains('learning')) {
+      return (
+        '👩‍🏫 Pedagogy Shortcut: Piaget = Cognitive Stages (SPCF); Vygotsky = ZPD & Social Scaffolding; Bloom = Remember → Understand → Apply → Analyze → Evaluate → Create.',
+        '👩‍🏫 கற்பித்தல் குறிப்பு: பியாஜே = அறிவாற்றல் நிலைகள்; வைகோட்ஸ்கி = ZPD & சமூக உதவி; புளூம் வகைப்பாடு = நினைவு → புரிதல் → பயன்பாடு → பகுப்பாய்வு → மதிப்பீடு → உருவாக்கம்.'
+      );
+    } else if (text.contains('tort') ||
+        text.contains('contract') ||
+        text.contains('writ') ||
+        text.contains('legal') ||
+        text.contains('maxim')) {
+      return (
+        '⚖️ Legal Recall Trick: Damnum Sine Injuria = Damage without legal injury (Not actionable). Injuria Sine Damno = Legal right violated (Actionable!).',
+        '⚖️ சட்ட நினைவூட்டல்: சட்ட உரிமை மீறப்பட்டால் (Injuria Sine Damno) நஷ்டம் இல்லாவிட்டாலும் வழக்குத் தொடரலாம்!'
+      );
     } else if (text.contains('science') ||
         text.contains('cell') ||
+        text.contains('biology') ||
+        text.contains('dna') ||
+        text.contains('mitochondria') ||
         text.contains('energy') ||
         text.contains('work')) {
       return (

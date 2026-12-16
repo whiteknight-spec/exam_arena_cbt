@@ -1,5 +1,6 @@
 import 'package:exam_arena_cbt/features/exam_engine/domain/models/question.dart';
 import 'expanded_exam_questions.dart';
+import 'universal_exam_questions.dart';
 
 class SeedQuestions {
   static List<Question> getInitialQuestions() {
@@ -1097,12 +1098,14 @@ class SeedQuestions {
     ];
   }
 
-  /// Combines baseline universal questions with UPSC, TNPSC, RRB, SSC, and Banking expanded questions
+  /// Combines baseline universal questions with UPSC, TNPSC, RRB, SSC, Banking,
+  /// Engineering (TNEB AE, GATE, JE), Teaching (TET, TRB, NET), and Entrance exams.
   static List<Question> getAllComprehensiveQuestions() {
     return [
       ...getInitialQuestions(),
       ...getUpscQuestions(),
       ...ExpandedExamQuestions.getAllExpandedQuestions(),
+      ...UniversalExamQuestions.getQuestions(),
     ];
   }
 }
